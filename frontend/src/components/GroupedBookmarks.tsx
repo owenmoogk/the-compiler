@@ -2,7 +2,7 @@ import type { Bookmark, TagGroup } from '@compiler/shared';
 import { displayTitle, hostnameOf } from '@compiler/shared';
 import { ActionIcon, Group, Menu, Stack, Text } from '@mantine/core';
 import { memo, useState } from 'react';
-import { FaEllipsisV, FaPen, FaTrash } from 'react-icons/fa';
+import { FaEllipsisV, FaLock, FaPen, FaTrash } from 'react-icons/fa';
 
 import Favicon from './Favicon';
 import classes from './GroupedBookmarks.module.css';
@@ -96,7 +96,17 @@ const BookmarkItem = memo(function BookmarkItem({
         <Favicon url={b.url} favicon={b.meta?.favicon} size={18} />
       </span>
       <span className={classes.text}>
-        <span className={classes.title}>{title}</span>
+        <span className={classes.title}>
+          {title}
+          {b.private && (
+            <FaLock
+              size={10}
+              className={classes.lock}
+              aria-label="Private"
+              title="Private: only you can see this"
+            />
+          )}
+        </span>
         <span className={classes.host}>{hostnameOf(b.url)}</span>
       </span>
       <time className={classes.date} dateTime={b.addedAt}>

@@ -1,4 +1,5 @@
 import type { BookmarksFile } from '@compiler/shared';
+import { publicView } from '@compiler/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 import { fetchBookmarks } from '@api/bookmarks';
@@ -7,7 +8,7 @@ import { errorMessage } from '@api/client';
 import { useSession } from './session';
 
 export function useBookmarks() {
-  const { session } = useSession();
+  const { session, canEdit } = useSession();
   const [file, setFile] = useState<BookmarksFile>();
   const [error, setError] = useState<string>();
 
@@ -26,9 +27,12 @@ export function useBookmarks() {
     }
   }, []);
 
+  // Reloads when you sign in or out. On sign-out, private links are dropped
+  // right away rather than waiting for the server's (filtered) answer.
   useEffect(() => {
+    if (!canEdit) setFile((current) => current && publicView(current));
     if (ready) void load();
-  }, [ready, load]);
+  }, [ready, canEdit, load]);
 
   return { file, setFile, error, reload: load };
 }

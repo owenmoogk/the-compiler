@@ -81,6 +81,8 @@ export const bookmarkSchema = z.object({
   tags: z.array(storedTagSchema).max(30),
   addedAt: isoDate,
   meta: metaSchema.optional(),
+  /** Only the editor sees it; the server leaves it out for everyone else. */
+  private: z.literal(true).optional(),
 });
 
 export const bookmarksFileSchema = z.object({
@@ -96,6 +98,7 @@ export const bookmarkCreateSchema = z.object({
   section: sectionSchema,
   tags: tagInputSchema.default([]),
   meta: metaSchema.optional(),
+  private: z.boolean().default(false),
 });
 
 /** Body of PATCH /api/bookmarks/:id. A null clears the field. */
@@ -105,6 +108,7 @@ export const bookmarkPatchSchema = z.object({
   notes: optionalText(5000).nullable(),
   section: sectionSchema.optional(),
   tags: tagInputSchema.optional(),
+  private: z.boolean().optional(),
 });
 
 export const metadataRequestSchema = z.object({ url: httpUrl });
@@ -130,6 +134,11 @@ export type Me = {
   avatarUrl: string;
   canEdit: boolean;
 };
+
+/** The file as someone who can't edit may see it: no private links. */
+export function publicView(file: BookmarksFile): BookmarksFile {
+  return { ...file, bookmarks: file.bookmarks.filter((b) => !b.private) };
+}
 
 export function emptyBookmarksFile(): BookmarksFile {
   return { version: 1, bookmarks: [] };

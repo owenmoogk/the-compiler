@@ -14,6 +14,8 @@ export type BookmarkView = {
   section: Section;
   query: string;
   tags: string[];
+  /** Only private links (the editor's own filter). */
+  privateOnly?: boolean;
 };
 
 export type TagCount = { tag: string; count: number };
@@ -36,12 +38,13 @@ function searchText(bookmark: Bookmark) {
 export function filterBookmarks(
   bookmarks: readonly Bookmark[],
   view: Pick<BookmarkView, 'query' | 'tags'> &
-    Partial<Pick<BookmarkView, 'section'>>
+    Partial<Pick<BookmarkView, 'section' | 'privateOnly'>>
 ) {
   const words = view.query.toLowerCase().split(/\s+/).filter(Boolean);
 
   return bookmarks.filter((bookmark) => {
     if (view.section && sectionOf(bookmark) !== view.section) return false;
+    if (view.privateOnly && !bookmark.private) return false;
     // A link matches if it has any of the selected tags.
     if (
       view.tags.length &&

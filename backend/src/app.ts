@@ -32,7 +32,7 @@ export function createApp(deps: {
       // Rejects form posts from other sites (they'd carry the cookie too).
       .use(csrf({ origin: config.frontendOrigin }))
       .route('/auth', authRoutes(config, sessions, tools))
-      .route('/api', bookmarkRoutes({ store, mutate, scrape, tools }))
+      .route('/api', bookmarkRoutes({ store, mutate, scrape, tools, config }))
       .notFound((c) => c.json({ error: 'Not found' }, 404))
       .onError(errorHandler)
   );

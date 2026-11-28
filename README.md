@@ -3,7 +3,8 @@
 Useful links and resources, live at **https://owenmoogk.com/the-compiler/**.
 
 Anyone can browse, search and filter by tag. Signing in with GitHub as `owenmoogk` turns on
-editing: add links, edit, delete and rename tags. Each link's title and favicon are fetched when it's added.
+editing: add links, edit, delete and rename tags. Links marked **private** are only sent to that
+account: the server leaves them out of every other response, tags included. Each link's title and favicon are fetched when it's added.
 
 MASSIVE thanks to [janik](https://github.com/JanikThePanic), who inspired the original version.
 
@@ -50,6 +51,9 @@ To work on a copy of the live list:
 ```sh
 curl -o backend/.data/bookmarks.json https://compiler.owenmoogk.com/api/bookmarks
 ```
+
+That copy has only the public links; for private ones too, copy
+`~/the-compiler/data/bookmarks.json` from the server instead.
 
 ```sh
 yarn lint        # eslint + prettier, all workspaces

@@ -15,6 +15,7 @@ import {
   Paper,
   SegmentedControl,
   Stack,
+  Switch,
   Text,
   Textarea,
   TextInput,
@@ -135,6 +136,7 @@ function BookmarkForm({
     notes: string;
     section: Section | '';
     tags: string[];
+    isPrivate: boolean;
   }>({
     initialValues: {
       url: bookmark?.url ?? '',
@@ -143,6 +145,7 @@ function BookmarkForm({
       notes: bookmark?.notes ?? '',
       section: bookmark?.section ?? defaultSection ?? '',
       tags: bookmark?.tags ?? [],
+      isPrivate: bookmark?.private ?? false,
     },
     validate: {
       section: (value) => (value ? null : 'Pick a section'),
@@ -197,6 +200,7 @@ function BookmarkForm({
             notes: values.notes.trim() || null,
             section,
             tags: values.tags,
+            private: values.isPrivate,
           })
         : await createBookmark({
             url,
@@ -204,6 +208,7 @@ function BookmarkForm({
             notes: values.notes.trim() || undefined,
             section,
             tags: values.tags,
+            private: values.isPrivate,
             meta:
               preview?.url === url && !preview.loading
                 ? preview.meta
@@ -265,6 +270,11 @@ function BookmarkForm({
           }
           value={form.values.tags}
           onChange={(tags) => form.setFieldValue('tags', tags)}
+        />
+        <Switch
+          label="Private"
+          description="Only you can see it. Hidden from everyone else, tags included."
+          {...form.getInputProps('isPrivate', { type: 'checkbox' })}
         />
         <Group justify="end" mt="xs">
           <Button variant="default" onClick={onCancel}>

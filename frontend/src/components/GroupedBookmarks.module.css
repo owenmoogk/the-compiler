@@ -67,17 +67,23 @@
   font-weight: 500;
 }
 
+.lock {
+  margin-left: 6px;
+  vertical-align: -1px;
+  color: var(--mantine-color-yellow-6);
+}
+
 .host {
   flex: 0 10 auto;
   min-width: 40px;
   font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
+  color: var(--mantine-color-yellow-6);
 }
 
 .date {
   flex-shrink: 0;
   font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
+  color: var(--mantine-color-yellow-6);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

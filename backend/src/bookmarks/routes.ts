@@ -5,6 +5,7 @@ import {
   deleteManySchema,
   displayTitle,
   metadataRequestSchema,
+  publicView,
   renameTagIn,
   renameTagSchema,
   sameUrl,
@@ -14,7 +15,9 @@ import { Hono } from 'hono';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 
+import type { Config } from '../config';
 import type { SessionTools } from '../auth/middleware';
+import { canEdit } from '../auth/middleware';
 import { HttpError, json, param } from '../http';
 import type { BookmarkStore, Mutate } from './store';
 
@@ -44,8 +47,9 @@ export function bookmarkRoutes(deps: {
   mutate: Mutate;
   scrape: Scrape;
   tools: SessionTools;
+  config: Config;
 }) {
-  const { store, mutate, scrape, tools } = deps;
+  const { store, mutate, scrape, tools, config } = deps;
 
   /**
    * Fetches a link's title/favicon after the request has returned, then saves
@@ -80,10 +84,18 @@ export function bookmarkRoutes(deps: {
 
   return (
     new Hono()
-      .get('/bookmarks', async (c) => {
+      /**
+       * The only route anyone can read. Private links are removed here unless
+       * the caller is the editor; every other route is editor-only.
+       */
+      .get('/bookmarks', tools.optional, async (c) => {
         const { file } = await store.read();
-        c.header('Cache-Control', 'no-store');
-        return c.json(file);
+        const session = c.get('session');
+        const isEditor = session !== undefined && canEdit(config, session);
+        c.header('Cache-Control', 'no-store, private');
+        // The answer depends on who's asking: never share a cached copy.
+        c.header('Vary', 'Cookie');
+        return c.json(isEditor ? file : publicView(file));
       })
 
       .post(
@@ -116,6 +128,7 @@ export function bookmarkRoutes(deps: {
               tags: input.tags,
               addedAt: new Date().toISOString(),
               meta: input.meta,
+              private: input.private || undefined,
             };
             current.bookmarks.push(bookmark);
             return {
@@ -156,6 +169,9 @@ export function bookmarkRoutes(deps: {
               notes:
                 patch.notes === null ? undefined : (patch.notes ?? old.notes),
               meta: urlChanged ? undefined : old.meta,
+              private:
+                (patch.private === undefined ? old.private : patch.private) ||
+                undefined,
             };
             current.bookmarks[index] = next;
             return {

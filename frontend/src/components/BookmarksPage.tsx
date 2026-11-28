@@ -84,8 +84,13 @@ export default function BookmarksPage() {
   // The search box updates right away; the (slower) list catches up after.
   const listView = useDeferredValue(view);
   const visible = useMemo(
-    () => filterBookmarks(bookmarks, listView),
-    [bookmarks, listView]
+    () =>
+      filterBookmarks(bookmarks, {
+        ...listView,
+        // The chip is gone once signed out; don't leave its filter on.
+        privateOnly: canEdit && listView.privateOnly,
+      }),
+    [bookmarks, listView, canEdit]
   );
   const groups = useMemo(
     () => groupByTag(visible, listView.tags),
