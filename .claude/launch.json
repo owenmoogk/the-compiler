@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "@compiler/backend", "dev"],
+      "env": {
+        "PUBLIC_URL": "http://localhost:3100",
+        "FRONTEND_URL": "http://localhost:3100/the-compiler/"
+      },
+      "port": 8788
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "@compiler/frontend", "start", "--port", "3100", "--strictPort"],
+      "port": 3100
+    }
+  ]
+}
