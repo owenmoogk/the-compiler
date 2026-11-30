@@ -6,6 +6,7 @@ COPY package.json yarn.lock ./
 COPY shared/package.json shared/
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
+COPY extension/package.json extension/
 RUN yarn install --frozen-lockfile --non-interactive
 COPY tsconfig.base.json ./
 COPY shared shared

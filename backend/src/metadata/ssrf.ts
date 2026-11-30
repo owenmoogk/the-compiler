@@ -80,6 +80,9 @@ const agent = new Agent({
   connect: { lookup: guardedLookup, timeout: 8_000 },
   headersTimeout: 10_000,
   bodyTimeout: 10_000,
+  // The 16 KiB default is too small for some sites: YouTube sends ~20 KiB of
+  // headers and failed with "Headers Overflow Error".
+  maxHeaderSize: 128 * 1024,
 });
 
 export const USER_AGENT =

@@ -4,6 +4,7 @@ import {
   displayTitle,
   hostnameOf,
   sectionOf,
+  SECTIONS,
 } from './bookmark';
 
 export const TAG_SORTS = ['count', 'name'] as const;
@@ -77,6 +78,19 @@ export function countTags(
       ? b.count - a.count || compareText(a.tag, b.tag)
       : compareText(a.tag, b.tag)
   );
+}
+
+/** The tags used in each section, A-Z: the pills offered when adding a link. */
+export function tagsBySection(bookmarks: readonly Bookmark[]) {
+  return Object.fromEntries(
+    SECTIONS.map((section) => [
+      section,
+      countTags(
+        bookmarks.filter((b) => sectionOf(b) === section),
+        'name'
+      ).map((t) => t.tag),
+    ])
+  ) as Record<Section, string[]>;
 }
 
 /** Applies a tag rename/merge to every bookmark. */

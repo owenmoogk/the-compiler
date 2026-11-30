@@ -9,3 +9,6 @@ dist/
 
 # local data used by `yarn dev` (DATA_DIR)
 backend/.data/
+
+# Firefox extension packages (yarn workspace @compiler/extension package / sign)
+extension/web-ext-artifacts/

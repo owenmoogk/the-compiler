@@ -1,11 +1,11 @@
-import type { Bookmark, BookmarksFile, Section } from '@compiler/shared';
+import type { Bookmark, BookmarksFile } from '@compiler/shared';
 import {
   countTags,
   sectionOf,
-  SECTIONS,
   displayTitle,
   filterBookmarks,
   groupByTag,
+  tagsBySection,
 } from '@compiler/shared';
 import {
   Affix,
@@ -63,19 +63,7 @@ export default function BookmarksPage() {
 
   const bookmarks = useMemo(() => file?.bookmarks ?? [], [file]);
   const tagCounts = useMemo(() => countTags(bookmarks), [bookmarks]);
-  const sectionTags = useMemo(
-    () =>
-      Object.fromEntries(
-        SECTIONS.map((section) => [
-          section,
-          countTags(
-            bookmarks.filter((b) => sectionOf(b) === section),
-            'name'
-          ).map((t) => t.tag),
-        ])
-      ) as Record<Section, string[]>,
-    [bookmarks]
-  );
+  const sectionTags = useMemo(() => tagsBySection(bookmarks), [bookmarks]);
   // Tag pills for the current section only.
   const sectionTagCounts = useMemo(
     () => countTags(bookmarks.filter((b) => sectionOf(b) === view.section)),

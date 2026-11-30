@@ -35,6 +35,7 @@ Yarn workspaces:
 | `shared/` | `@compiler/shared`: zod schema for `bookmarks.json`, tag helpers, filter/sort logic |
 | `backend/` | Express 5 API, bundled by tsup into one file, `backend/dist/server.js` |
 | `frontend/` | Vite + React 19 + Mantine 8 (from frontend-template), served by GitHub Pages |
+| `extension/` | Firefox extension: a toolbar popup with the same add/edit form, reusing `frontend/src` |
 
 ## Development
 
@@ -59,6 +60,30 @@ That copy has only the public links; for private ones too, copy
 yarn lint        # eslint + prettier, all workspaces
 yarn typecheck
 yarn build
+```
+
+## Firefox extension
+
+Click the toolbar button on any page to add it (or edit it, if it's already saved) with the
+same form as the site. It signs in with the site's session cookie: sign in on the site once.
+
+```sh
+yarn ext:dev     # builds against the local backend and opens a Firefox with it loaded
+yarn workspace @compiler/extension build      # extension/dist, talks to compiler.owenmoogk.com
+yarn workspace @compiler/extension lint:ext   # Mozilla's add-on linter
+```
+
+Release Firefox only installs signed add-ons. Each `v*` tag (`yarn ver:patch`) has CI send the
+extension to addons.mozilla.org for signing (unlisted: not on the store, signed for you), then
+attach `the-compiler.xpi` and `updates.json` to the GitHub release. Open the `.xpi` in Firefox
+to install it once. After that, Firefox checks `updates.json` on the latest release
+(`gecko.update_url`) and updates itself. The extension's version is the release version.
+
+CI needs AMO API keys (https://addons.mozilla.org/developers/addon/api/key/) as the
+`AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets. To sign by hand instead:
+
+```sh
+WEB_EXT_API_KEY=... WEB_EXT_API_SECRET=... yarn workspace @compiler/extension sign
 ```
 
 ## Releasing

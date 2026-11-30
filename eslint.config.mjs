@@ -13,6 +13,7 @@ const tsProjects = [
   './shared/tsconfig.json',
   './backend/tsconfig.json',
   './frontend/tsconfig.json',
+  './extension/tsconfig.json',
 ];
 
 export default [
@@ -95,7 +96,7 @@ export default [
   // frontend: react in the browser
   {
     ...reactPlugin.configs.flat.recommended,
-    files: ['frontend/**/*.tsx', 'frontend/**/*.ts'],
+    files: ['{frontend,extension}/**/*.{ts,tsx}'],
     settings: {
       react: {
         version: 'detect',
@@ -103,7 +104,7 @@ export default [
     },
   },
   {
-    files: ['frontend/**/*.tsx', 'frontend/**/*.ts'],
+    files: ['{frontend,extension}/**/*.{ts,tsx}'],
 
     plugins: {
       'react-hooks': reactHooksPlugin,
@@ -146,10 +147,23 @@ export default [
     },
   },
 
+  // extension: the popup also has the WebExtension `browser` global
+  {
+    files: ['extension/src/**/*.{ts,tsx}'],
+    languageOptions: {
+      globals: { ...globals.webextensions },
+    },
+  },
+
   // plain JS config files (eslint-plugin-import pins ecmaVersion 2018, which rejects import.meta)
   {
     files: ['**/*.mjs'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+  },
+  // node scripts (e.g. extension/scripts/release-assets.mjs, run in CI)
+  {
+    files: ['**/scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node } },
   },
   {
     files: ['**/*.cjs'],

@@ -1,0 +1,10 @@
+body {
+  margin: 0;
+  /* Firefox sizes the popup to its content, up to 800x600: use all of it. */
+  width: 790px;
+}
+
+a {
+  color: var(--primaryColor);
+  text-decoration: none;
+}

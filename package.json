@@ -5,17 +5,19 @@
   "workspaces": [
     "shared",
     "backend",
-    "frontend"
+    "frontend",
+    "extension"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,magenta \"yarn workspace @compiler/backend dev\" \"yarn workspace @compiler/frontend start\"",
-    "build": "yarn workspace @compiler/backend build && yarn workspace @compiler/frontend build",
+    "build": "yarn workspace @compiler/backend build && yarn workspace @compiler/frontend build && yarn workspace @compiler/extension build",
+    "ext:dev": "yarn workspace @compiler/extension dev",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "yarn workspace @compiler/shared typecheck && yarn workspace @compiler/backend typecheck && yarn workspace @compiler/frontend typecheck",
+    "typecheck": "yarn workspace @compiler/shared typecheck && yarn workspace @compiler/backend typecheck && yarn workspace @compiler/frontend typecheck && yarn workspace @compiler/extension typecheck",
     "test": "yarn lint && yarn typecheck",
     "ver:major": "git pull && yarn version --major && git push && git push --tags",
     "ver:minor": "git pull && yarn version --minor && git push && git push --tags",

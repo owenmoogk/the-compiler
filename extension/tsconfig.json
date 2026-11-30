@@ -1,0 +1,25 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "jsx": "react-jsx",
+    "types": ["firefox-webext-browser"],
+    "baseUrl": ".",
+    // The popup reuses the site's form, API client and theme from frontend/src.
+    "paths": {
+      "@components/*": ["../frontend/src/components/*"],
+      "@api/*": ["../frontend/src/api/*"],
+      "@global/*": ["../frontend/src/global/*"],
+      "@frontend/*": ["../frontend/src/*"]
+    }
+  },
+  "include": [
+    "src/**/*",
+    "vite-env.d.ts",
+    "vite.config.ts",
+    "../frontend/vite-env.d.ts",
+    "../frontend/src/globals.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}
